@@ -1,0 +1,55 @@
+{
+  "name": "floating-lyrics-desktop",
+  "productName": "Floating Lyrics",
+  "version": "0.1.0",
+  "description": "Floating synced lyrics overlay for Windows, driven by the system media session (Spotify desktop and more).",
+  "main": "src/main/main.js",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "debug": "set FL_DEBUG=1&& electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --win nsis portable",
+    "pack": "electron-builder --win --dir",
+    "release": "electron-builder --win nsis portable --publish always"
+  },
+  "devDependencies": {
+    "electron": "^37.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.floatinglyrics.desktop",
+    "productName": "Floating Lyrics",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/helper/**"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "${env.FL_UPDATES_URL}"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  }
+}

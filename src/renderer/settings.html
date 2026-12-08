@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'">
+<title>Floating Lyrics</title>
+<style>
+  :root { color-scheme: dark; }
+  body { max-width: 440px; margin: 0 auto; padding: 16px; background: #12121c; color: #eef; font: 13px "Segoe UI", system-ui; }
+  header { display: flex; justify-content: space-between; font-weight: 700; font-size: 16px; margin-bottom: 12px; }
+  header label { font-weight: 400; font-size: 13px; margin: 0; }
+  .tab { position: absolute; opacity: 0; }
+  nav { display: flex; gap: 4px; background: #1d1d2c; padding: 4px; border-radius: 10px; }
+  nav label { flex: 1; text-align: center; padding: 6px; margin: 0; border-radius: 7px; cursor: pointer; justify-content: center; }
+  #t1:checked ~ nav [for=t1], #t2:checked ~ nav [for=t2], #t3:checked ~ nav [for=t3], #t4:checked ~ nav [for=t4] { background: #5b6cff; }
+  .tab:focus-visible ~ nav { outline: 2px solid #aab4ff; }
+  section { display: none; padding-top: 12px; }
+  #t1:checked ~ #p1, #t2:checked ~ #p2, #t3:checked ~ #p3, #t4:checked ~ #p4 { display: block; }
+  label { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+  select, input[type=range] { width: 170px; }
+  select, button { background: #26263a; color: inherit; border: 1px solid #3a3a56; border-radius: 6px; padding: 4px 8px; }
+  input { accent-color: #5b6cff; }
+  #status { color: #9aa0c8; border-top: 1px solid #2c2c42; padding-top: 10px; margin-bottom: 0; white-space: pre-wrap; font-size: 12px; line-height: 1.55; }
+  input[type=text], textarea { background: #26263a; color: inherit; border: 1px solid #3a3a56; border-radius: 6px; padding: 4px 8px; width: 170px; font: inherit; }
+  h4 { margin: 16px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9aa0c8; }
+  .hint { color: #8a90b8; font-size: 12px; margin: -4px 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  #msg { color: #ffd479; font-size: 12px; min-height: 1em; }
+</style>
+<header>Floating Lyrics <label><input type="checkbox" id="on"> On</label></header>
+<input class="tab" type="radio" name="tab" id="t1" checked><input class="tab" type="radio" name="tab" id="t2"><input class="tab" type="radio" name="tab" id="t3"><input class="tab" type="radio" name="tab" id="t4">
+<nav><label for="t1">Lyrics</label><label for="t2">Cover</label><label for="t3">Sync</label><label for="t4">Desktop</label></nav>
+<section id="p1">
+<label>Style <select id="style"><option value="float">Floating</option><option value="subtitle">Subtitle</option><option value="box">Boxed</option><option value="karaoke">Karaoke sweep</option><option value="neon">Neon</option><option value="outline">Comic outline</option><option value="glass">Glass pill</option><option value="pop">Big pop</option><option value="gradient">Gradient shine</option><option value="wave">Wave</option><option value="typewriter">Typewriter</option><option value="glitch">Glitch</option><option value="retro">Retro 3D</option><option value="marker">Marker</option><option value="cinema">Cinematic</option><option value="burst">Word burst</option><option value="ring">Lyric ring</option><option value="ticker">News ticker</option><option value="cursor">Follow cursor</option><option value="ransom">Ransom note</option><option value="assemble">Letter assemble</option><option value="crawl">3D crawl</option><option value="kinetic">Kinetic stack</option><option value="solo">Solo word</option><option value="mask">Mask reveal</option><option value="drop">Gravity drop</option><option value="blurin">Focus pull</option><option value="flip">3D flip</option><option value="split">Split slide</option><option value="shout">Shout</option><option value="hollow">Hollow fill</option><option value="minimal">Minimal clean</option><option value="pill">Rounded pill</option><option value="emboss">Embossed</option><option value="duotone">Duotone glow</option></select></label>
+<div id="opts"></div>
+<label>Font <select id="font"><option>Poppins</option><option>Montserrat</option><option>Nunito</option><option>Fredoka</option><option>Quicksand</option><option>Oswald</option><option>Bebas Neue</option><option>Anton</option><option>Righteous</option><option>Orbitron</option><option>Press Start 2P</option><option>Bangers</option><option>Lobster</option><option>Pacifico</option><option>Caveat</option><option>Permanent Marker</option><option>Dancing Script</option><option>Playfair Display</option><option>Cinzel</option><option>Space Mono</option><option>Segoe UI</option><option>Georgia</option><option>Impact</option><option>Consolas</option><option>Rubik</option><option>Raleway</option><option>Comfortaa</option><option>Baloo 2</option><option>Luckiest Guy</option><option>Russo One</option><option>Audiowide</option><option>Monoton</option><option>Bungee</option><option>Creepster</option><option>Satisfy</option><option>Great Vibes</option><option>Indie Flower</option><option>Shadows Into Light</option><option>Amatic SC</option><option>Teko</option><option>Kanit</option><option>Exo 2</option><option>VT323</option><option>Silkscreen</option><option>Abril Fatface</option><option>Mochiy Pop One</option><optgroup label="Serif &amp; elegant"><option>Cormorant Garamond</option><option>Lora</option><option>Merriweather</option><option>DM Serif Display</option><option>Bodoni Moda</option><option>Cinzel Decorative</option><option>Libre Baskerville</option><option>Rozha One</option><option>Yeseva One</option><option>Marcellus</option><option>Philosopher</option><option>Zilla Slab</option><option>IM Fell English</option></optgroup><optgroup label="Script &amp; handwritten"><option>Kaushan Script</option><option>Sacramento</option><option>Yellowtail</option><option>Parisienne</option><option>Allura</option><option>Alex Brush</option><option>Tangerine</option><option>Cookie</option><option>Merienda</option><option>Berkshire Swash</option><option>Gochi Hand</option><option>Gloria Hallelujah</option><option>Rock Salt</option></optgroup><optgroup label="Gothic &amp; fantasy"><option>Pirata One</option><option>UnifrakturCook</option><option>New Rocker</option><option>Metal Mania</option><option>Eater</option><option>Nosifer</option><option>Butcherman</option><option>Almendra</option><option>Uncial Antiqua</option><option>MedievalSharp</option><option>Fondamento</option><option>Sancreek</option><option>Rye</option></optgroup><optgroup label="Bold &amp; display"><option>Ultra</option><option>Alfa Slab One</option><option>Bevan</option><option>Shrikhand</option><option>Titan One</option><option>Black Ops One</option><option>Modak</option><option>Chewy</option><option>Boogaloo</option><option>Fredericka the Great</option><option>Fascinate</option><option>Megrim</option><option>Faster One</option><option>Bungee Inline</option><option>Frijole</option><option>Kranky</option><option>Henny Penny</option><option>Fontdiner Swanky</option><option>Special Elite</option><option>Unbounded</option><option>Syne</option><option>Dela Gothic One</option><option>RocknRoll One</option><option>Zen Antique</option></optgroup></select></label>
+<label>Italic <input type="checkbox" id="italic"></label>
+<label>Size <input type="range" id="size" min="0.6" max="1.8" step="0.1"></label>
+<label>Custom lyric color <span><input type="checkbox" id="customColor"> <input type="color" id="color"> <button type="button" id="autoColor">Use cover colors</button></span></label><p class="hint">Use cover colors disables the manual override and derives lyric fill, outline, glow and gradients from the current album artwork.</p>
+<label>Cover accent override <span><input type="checkbox" id="customCoverColor"> <input type="color" id="coverColor"></span></label>
+<label>Music visualizer <input type="checkbox" id="visualizer"></label>
+<label>Visualizer style <select id="visualizerStyle"><option value="bars">Spectrum bars</option><option value="mirror">Mirrored bars</option><option value="wave">Spectrum contour</option><option value="waveform">Waveform (live audio)</option><option value="radial">Radial spectrum</option></select></label>
+<label>Spectrum contour boldness <input type="range" id="visualizerContourBoldness" min="1" max="12" step="0.5"></label><p class="hint">Controls the thickness of Spectrum contour (FFT). Thickness is compensated for visualizer scale.</p>
+<label>Waveform boldness <input type="range" id="visualizerBoldness" min="1" max="12" step="0.5"></label><p class="hint">Controls the stroke thickness of Waveform (live audio), independently of its height.</p>
+<label>Waveform height / sensitivity <input type="range" id="visualizerWaveHeight" min="0.5" max="4" step="0.1"></label><p class="hint">Amplifies vertical waveform movement. Increase it to make quieter/low-amplitude audio fluctuations more visible; it does not change audio volume.</p>
+<p class="hint">Uses Windows desktop-audio loopback while enabled. Audio is analyzed locally, not recorded or transmitted. Capture is sampled at 20 Hz and the overlay draws at up to 20 fps to reduce desktop load. Keep this settings window hidden (not closed) while capture is active.</p><p id="visualizerStatus" class="hint">Visualizer is off.</p>
+<label>Visualizer scale <input type="range" id="visualizerScale" min="0.10" max="1.50" step="0.05"></label>
+<label>Visualizer X position <input type="range" id="visualizerX" min="-1000" max="1000" step="10"></label>
+<label>Visualizer Y position <input type="range" id="visualizerY" min="-600" max="600" step="10"></label>
+<label>60 fps <input type="checkbox" id="fps60"></label>
+<label>Sync debug <input type="checkbox" id="syncHud"></label>
+<h4>Smart lyric layout</h4>
+<label>Smart reposition <input type="checkbox" id="lyricSmartLayout"></label>
+<label>Maximum lyric width <input type="range" id="lyricMaxWidth" min="25" max="100" step="5"></label>
+<label>Maximum lyric height <input type="range" id="lyricMaxHeight" min="15" max="100" step="5"></label>
+<p class="hint">Long lyrics shrink to stay within this share of the screen height, and never run past the screen edge.</p>
+<label>Wrap long lyrics <input type="checkbox" id="lyricWrap"></label>
+<p class="hint">Lyrics keep their existing font size, animation and sync. The layout layer only constrains width and chooses a free position around protected wallpaper regions and the album cover.</p>
+<label>Word stretch <input type="range" id="wordStretch" min="0.5" max="1.5" step="0.05"></label>
+<label>Word sweep timing <input type="range" id="wordOffset" min="-1" max="1" step="0.05"></label>
+<p class="hint">Fine-tunes word-by-word styles (karaoke, word burst, letter assemble) without moving the lines. Positive = later.</p>
+</section>
+<section id="p2">
+<label>Style <select id="coverStyle"><option value="fade">Soft fade</option><option value="vinyl">Spinning vinyl</option><option value="bob">Floating card</option><option value="pulse">Breathing</option><option value="polaroid">Polaroid</option><option value="bounce">DVD bounce</option><option value="ambient">Ambient wash</option><option value="aura">Edge aura</option><option value="behind">Behind lyrics</option><option value="cd">CD</option><option value="swing">3D swing</option><option value="frame">Neon frame</option><option value="jitter">Glitch</option><option value="none">Hidden</option><option value="turntable">Turntable</option><option value="cassette">Cassette</option><option value="puzzle">Puzzle build</option><option value="reveal">Color fill</option><option value="cube">3D cube</option><option value="peek">Peeking</option><option value="pet">Cursor buddy</option><option value="orbit">Screen orbit</option><option value="tilt">Mouse tilt</option><option value="halftone">Halftone dots</option><option value="scan">Scanlines</option><option value="ripple">Ripple rings</option><option value="stack">Card stack</option><option value="kaleido">Kaleidoscope</option><option value="heartbeat">Heartbeat</option><option value="sticker">Sticker</option><option value="shine">Shine sweep</option><option value="ken">Slow zoom</option><option value="poster">Poster print</option><option value="mirror">Mirror reflection</option><option value="halo">Color halo</option><option value="gloss">Glossy card</option><option value="softblur">Soft blur</option></select></label>
+<label>Fade shape <select id="coverShape"><option>soft</option><option>wide</option><option>circle</option><option>diamond</option><option>hexagon</option><option>slash</option><option>heart</option><option>star</option></select></label>
+<label>Position <select id="coverPos"><option value="br">Bottom right</option><option value="bl">Bottom left</option><option value="tr">Top right</option><option value="tl">Top left</option><option value="mid">Center</option></select></label>
+<label>Size <input type="range" id="coverSize" min="12" max="70" step="2"></label>
+<label>Opacity <input type="range" id="coverOpacity" min="0.1" max="1" step="0.05"></label>
+<label>Motion speed <input type="range" id="coverSpeed" min="0.3" max="3" step="0.1"></label>
+<label>Cover scale <input type="range" id="coverScale" min="0.20" max="2.00" step="0.05"></label>
+<label>Cover X position <input type="range" id="coverX" min="-900" max="900" step="10"></label>
+<label>Cover Y position <input type="range" id="coverY" min="-600" max="600" step="10"></label>
+</section>
+<section id="p3">
+<label><span>All songs: <output id="val"></output> s</span> <input type="range" id="offset" min="-5" max="5" step="0.1"></label>
+<p>This song only: <output id="songVal">Loading…</output></p>
+<p><button id="earlier">Lyrics are late</button> <button id="later">Lyrics are early</button></p>
+</section>
+<section id="p4">
+<h4>When music stops</h4>
+<label>When paused <select id="d-pauseMode"><option value="hide">Hide</option><option value="fade">Stay, then fade out</option><option value="dim">Stay visible, dimmed</option></select></label>
+<label>Fade out after <span><output id="d-pauseFadeSec-v"></output> s <input type="range" id="d-pauseFadeSec" min="1" max="60" step="1" style="width:110px"></span></label>
+<label>Dimmed opacity <input type="range" id="d-pauseDim" min="0.1" max="0.8" step="0.05"></label>
+<label>Close overlay after <select id="d-idleTimeoutSec"><option value="0">Right after pausing</option><option value="10">10 seconds</option><option value="30">30 seconds</option><option value="60">1 minute</option><option value="120">2 minutes</option><option value="300">5 minutes</option><option value="-1">Never</option></select></label>
+<label>Closing means <select id="d-teardown"><option value="destroy">Free memory (reopens in ~0.3 s)</option><option value="hide">Keep loaded (instant, uses more RAM)</option></select></label>
+<h4>Players</h4>
+<label>Only follow <input type="text" id="d-allowApps" placeholder="(any player)"></label>
+<p class="hint">Comma separated, matched against the player's app id. Leave empty to follow every player: the Spotify app and browser tabs (YouTube, Spotify Web, ...).</p>
+<label>Prefer <input type="text" id="d-preferApps" placeholder="spotify"></label>
+<p class="hint">If several players are playing at once, these win. Not exclusive.</p>
+<label>Ignore <input type="text" id="d-blockApps" placeholder="chrome, msedge"></label>
+<h4>Window</h4>
+<label>Show on <select id="d-display"><option value="primary">Primary screen</option><option value="cursor">Screen with the mouse</option></select></label>
+<label>Specific monitor <select id="d-monitor"><option value="">Use selection above</option></select></label>
+<label>Window priority <select id="d-alwaysOnTopLevel"><option value="normal">Normal window</option><option value="floating">Always on top</option><option value="screen-saver">Above fullscreen apps (highest)</option></select></label>
+<p class="hint">Normal keeps lyrics behind the active application while remaining visible on the desktop. The other modes intentionally use higher Z-order layers.</p>
+<label>Dynamic region awareness <input type="checkbox" id="d-dynamicOverlay"></label>
+<div class="row"><button id="d-protected-edit">Draw protected wallpaper areas</button><button id="d-protected-clear">Clear protected areas</button></div>
+<p class="hint">Click and drag on the overlay to mark wallpaper subjects (for example, a character's face). Lyrics will avoid these rectangles. Areas are saved as normalized screen coordinates and survive resolution changes.</p>
+<p class="hint">Independently hides only the cover, lyrics or visualizer region overlapped by the foreground application. Your saved cover/visualizer scale and X/Y positions are never changed; the same positions return automatically when the app moves away.</p>
+<label>Hide during fullscreen apps <input type="checkbox" id="d-fullscreenAutoHide"></label>
+<p class="hint">Fullscreen auto-hide remains an additional safety override on top of dynamic region awareness.</p>
+<div class="row"><button id="d-editmode">Toggle edit / drag mode</button></div>
+<p class="hint">Edit mode temporarily makes the overlay interactive so you can drag the lyrics. Turn it off to restore click-through behavior.</p>
+<label>Start with Windows <input type="checkbox" id="d-autostart"></label>
+<h4>Hotkeys</h4>
+<label>Show / hide <input type="text" id="d-hk-toggle"></label>
+<label>Lyrics earlier <input type="text" id="d-hk-earlier"></label>
+<label>Lyrics later <input type="text" id="d-hk-later"></label>
+<label>Next style <input type="text" id="d-hk-style"></label>
+<p class="hint">Electron accelerators, e.g. Control+Alt+L.</p>
+<h4>Updates &amp; signing</h4>
+<div class="row"><button id="d-updates">Check for updates</button></div>
+<p class="hint">Packaged releases check for updates automatically. Configure FL_UPDATES_URL to your hosted update feed. Windows signing uses CSC_LINK and CSC_KEY_PASSWORD at build time; keep certificate secrets out of source control.</p>
+<h4>Data</h4>
+<p class="hint">Privacy: the only network calls are lyric lookups (song title + artist go to LRCLIB and NetEase) and cover/font fetches. Nothing else is collected.</p>
+<div class="row"><button id="d-import">Import extension settings...</button><button id="d-openlog">Open log folder</button><button id="d-clear">Clear lyrics cache</button><button id="d-restart">Restart overlay</button></div>
+<input type="file" id="d-file" accept=".json,application/json" hidden>
+<p class="hint">Import: in the extension's service-worker console run <code>chrome.storage.local.get(null).then(v =&gt; copy(JSON.stringify(v)))</code>, save the clipboard as a .json file, and pick it here.</p>
+<div id="msg"></div>
+</section>
+<p id="status"></p>
+<script src="popup.js"></script>
+<script src="desktop-tab.js"></script>
