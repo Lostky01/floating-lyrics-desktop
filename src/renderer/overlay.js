@@ -295,9 +295,15 @@
     if (!ctx) return;
     ctx.clearRect(0, 0, w, h);
     const palette = s.track?.palette?.length ? s.track.palette : [s.track?.color || '#ffffff'];
-    const color = s.customCoverColor ? s.coverColor : palette[0];
-    const color2 = palette[1] || color, color3 = palette[2] || color2;
-    const grad = ctx.createLinearGradient(0, h, w, 0); grad.addColorStop(0, color); grad.addColorStop(.5, color2); grad.addColorStop(1, color3);
+    const colorMode = s.visualizerColorMode || 'cover';
+    const color = colorMode === 'solid' ? (s.visualizerColor || '#ffffff') : palette[0];
+    const color2 = colorMode === 'gradient' ? (s.visualizerGradientEnd || '#6b70ff') : (palette[1] || color);
+    const gradientStart = colorMode === 'gradient' ? (s.visualizerGradientStart || '#ffffff') : color;
+    const color3 = palette[2] || color2;
+    const grad = ctx.createLinearGradient(0, h, w, 0);
+    grad.addColorStop(0, gradientStart);
+    grad.addColorStop(.5, colorMode === 'gradient' ? color2 : (colorMode === 'solid' ? color : color2));
+    grad.addColorStop(1, colorMode === 'gradient' ? color2 : (colorMode === 'solid' ? color : color3));
     ctx.fillStyle = grad; ctx.strokeStyle = grad; ctx.shadowColor = color2; ctx.shadowBlur = 3;
     const mode = s.visualizerStyle || 'bars', count = Math.min(48, frequency.length);
     ctx.globalCompositeOperation = 'source-over';
@@ -764,10 +770,9 @@
     };
     current.style.maxWidth = `min(${maxPct}vw, calc(100vw - 32px))`;
     current.style.whiteSpace = s.lyricWrap === false ? 'nowrap' : 'normal';
-    current.style.right = 'auto';
-    current.style.left = original.left || '0';
-    current.style.margin = '0';
 
+    // Preserve the selected Position + Align anchor while measuring. Forcing
+    // left:0/right:auto/margin:0 here made centered lyrics behave as left-aligned.
     const preferredRect = current.getBoundingClientRect();
     const preferred = { x: preferredRect.left, y: preferredRect.top };
     const widths = [preferredRect.width];
@@ -786,9 +791,7 @@
       if (width < preferredRect.width - 1) {
         current.style.width = `${width}px`;
         current.style.maxWidth = `${width}px`;
-        current.style.left = '0';
-        current.style.top = original.top || `${preferred.y}px`;
-        current.style.bottom = 'auto';
+        // Keep the user's original anchor/margins while testing narrower wraps.
       }
       fitLyricHeight(current, false);                // narrower means taller: keep every candidate within the height budget
       const measured = current.getBoundingClientRect();

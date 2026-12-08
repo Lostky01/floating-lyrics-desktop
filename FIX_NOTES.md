@@ -26,3 +26,11 @@
 - JavaScript syntax checks: passed.
 - Automated test suite: **99 passed, 0 failed**.
 - The PowerShell/Win32 Z-order path still needs a real Windows runtime check; this build environment cannot execute Windows PowerShell or Electron's Windows window manager.
+
+
+## Sync loading + visualizer color controls (2026-12-08)
+- The Sync tab now reads the active song offset through a dedicated main-process IPC action rather than depending on the renderer storage read completing.
+- Active song key resolution uses the playback clock first and current track metadata as a fallback, so the value can render while the first clock sample is pending.
+- Per-song +0.3/-0.3 adjustments are applied in the main process and return the resulting value for immediate UI feedback.
+- Restored visualizer color mode controls: automatic cover palette, single custom color, and two-color custom gradient.
+- Visualizer color mode is applied at the canvas renderer, preserving the existing visualizer styles, boldness, scale, and position controls.

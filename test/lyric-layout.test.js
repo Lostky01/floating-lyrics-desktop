@@ -45,3 +45,27 @@ test('returns a visible least-overlap fallback when every placement is obstructe
   assert.equal(result.blocked, true);
   assert.ok(result.rect);
 });
+
+test('smart layout renderer preserves the selected anchor before measuring', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const source = fs.readFileSync(path.join(__dirname, '../src/renderer/overlay.js'), 'utf8');
+  const start = source.indexOf('function applySmartLyricLayout()');
+  const end = source.indexOf('// Builds the DOM for one line', start);
+  const layout = source.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.ok(layout.includes('const preferredRect = current.getBoundingClientRect()'));
+  assert.ok(!layout.includes("current.style.left = original.left || '0'"));
+  assert.ok(!layout.includes("current.style.left = '0'"));
+});
+
+test('smart layout keeps centered preferred placement when there are no obstacles', () => {
+  const result = chooseLyricsRect({
+    viewport: { width: 1650, height: 900 },
+    size: { width: 520, height: 64 },
+    preferred: { x: 565, y: 378 }
+  });
+  assert.equal(result.blocked, false);
+  assert.equal(result.rect.x, 565);
+  assert.equal(result.rect.y, 378);
+});

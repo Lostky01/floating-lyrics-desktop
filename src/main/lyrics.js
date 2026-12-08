@@ -52,16 +52,29 @@ function align(lines, ref, duration, opts = {}) {
   const refLines = ref.filter(l => l.text);
   if (refLines.length < 5) return null;
   if (duration && lines.at(-1).t > duration + 4) return null;      // a longer/different version
-  const key = t => norm(t).slice(0, 40);
+  // Match complete normalized lyric lines, not the first 40 characters. Truncating
+  // made long/repeated chorus lines collide and allowed one YRC line to vote against
+  // several LRC occurrences. That can bias the global alignment by a few tenths.
+  // Match occurrences monotonically (one reference occurrence per YRC line), choosing
+  // the closest still-available occurrence inside a generous version-offset window.
+  const key = t => norm(t);
   const byText = new Map();
-  for (const r of refLines) { const k = key(r.text); if (k.length >= 3) (byText.get(k) || byText.set(k, []).get(k)).push(r.t); }
+  for (let i = 0; i < refLines.length; i++) {
+    const k = key(refLines[i].text);
+    if (k.length >= 3) (byText.get(k) || byText.set(k, []).get(k)).push({ t: refLines[i].t, i });
+  }
   const votes = [];
-  let matchable = 0;
+  let matchable = 0, lastRefIndex = -1;
   for (const l of lines) {
     const hits = byText.get(key(l.text));
     if (!hits) continue;
+    const candidates = hits.filter(h => h.i > lastRefIndex && Math.abs(h.t - l.t) < 15);
+    if (!candidates.length) continue;
+    const hit = candidates.reduce((best, h) =>
+      Math.abs(h.t - l.t) < Math.abs(best.t - l.t) ? h : best, candidates[0]);
+    lastRefIndex = hit.i;
     matchable++;
-    for (const t of hits) if (Math.abs(t - l.t) < 15) votes.push(t - l.t);
+    votes.push(hit.t - l.t);
   }
   let off = null;
   if (matchable >= Math.max(4, lines.length * 0.4)) {

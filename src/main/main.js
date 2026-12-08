@@ -21,6 +21,7 @@ const { openSettings } = require('./settings-window');
 const { createTray } = require('./tray');
 const hotkeys = require('./hotkeys');
 const { STYLES, DEFAULT_SETTINGS } = require('./constants');
+const { resolveActiveSongKey } = require('../shared/active-song');
 
 // Single instance: launching twice just brings up the existing app's settings window.
 if (!app.requestSingleInstanceLock()) { app.quit(); return; }
@@ -298,18 +299,33 @@ app.whenReady().then(() => {
     players: lastList.map(s => `${s.app} (${s.status})`),
     track: trackInfo, overlay: overlay.info(), hotkeyFailures, logFile: log.file
   }));
+  const activeSongKey = () => resolveActiveSongKey({
+    hasActiveSession: !!lastPick && !lastPick.skip,
+    currentKey: curKey,
+    clockKey: store.get('clock')?.key,
+    trackInfoKey: trackInfo?.key,
+    trackKey: store.get('track')?.key
+  });
+
   ipcMain.handle('desktop:action', (_e, name, arg) => {
     if (name === 'visualizerData') { overlay.sendVisualizerFrame(arg); return true; }
+    if (name === 'getSongOffset') {
+      // Prefer the authoritative playback clock; fall back to the active track
+      // metadata so the Sync page can still render while the first clock sample arrives.
+      const key = activeSongKey();
+      const offsets = store.get('songOffsets') || {};
+      return { ok: true, key, offset: key ? Math.round((Number(offsets[key]) || 0) * 10) / 10 : 0 };
+    }
     if (name === 'adjustSongOffset') {
       const step = Number(arg);
       if (!Number.isFinite(step) || ![-0.3, 0.3].includes(step)) return { ok: false, error: 'Invalid sync adjustment.' };
-      const c = store.get('clock');
-      if (!c?.key) return { ok: false, error: 'No active song is available for a per-song adjustment.' };
+      const key = activeSongKey();
+      if (!key) return { ok: false, error: 'No active song is available yet. Wait for the player track to be detected.' };
       const offsets = { ...(store.get('songOffsets') || {}) };
-      offsets[c.key] = Math.round(((Number(offsets[c.key]) || 0) + step) * 10) / 10;
+      offsets[key] = Math.round(((Number(offsets[key]) || 0) + step) * 10) / 10;
       store.set({ songOffsets: offsets });
-      log(`sync: per-song offset "${c.key}" ${step > 0 ? '+' : ''}${step.toFixed(1)}s => ${offsets[c.key].toFixed(1)}s`);
-      return { ok: true, key: c.key, offset: offsets[c.key] };
+      log(`sync: per-song offset "${key}" ${step > 0 ? '+' : ''}${step.toFixed(1)}s => ${offsets[key].toFixed(1)}s`);
+      return { ok: true, key, offset: offsets[key] };
     }
     if (name === 'overlayRegions') { overlay.updateRegions(arg); return true; }
     if (name === 'toggleProtectedEdit') return overlay.setProtectedEdit(!overlay.protectedEditMode);

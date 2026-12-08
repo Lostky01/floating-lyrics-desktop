@@ -82,3 +82,36 @@ test('overlay: word sweep timing offset applies to word effects only, and status
   assert.match(js, /drive\(viewNow - \(Number\(s\.wordOffset\) \|\| 0\)\)/);
   assert.match(fs.readFileSync(path.join(__dirname, '../src/renderer/desktop-tab.js'), 'utf8'), /Word timing:/);
 });
+
+
+test('align: repeated chorus occurrences vote once and remain in lyric order', () => {
+  const repeated = [
+    { t: 10, text: 'we are the same long chorus line that continues beyond forty characters alpha' },
+    { t: 18, text: 'another line in between the chorus returns' },
+    { t: 26, text: 'we are the same long chorus line that continues beyond forty characters alpha' },
+    { t: 34, text: 'final line to close the section' },
+    { t: 42, text: 'we are the same long chorus line that continues beyond forty characters alpha' },
+  ];
+  const yrcLines = repeated.map((l, i) => ({
+    t: l.t + 0.35, text: l.text,
+    words: [{ t: l.t + 0.35, d: 0.3, text: l.text }]
+  }));
+  const reference = repeated.map(l => ({ t: l.t, text: l.text }));
+  const out = L.align(yrcLines, reference, 50);
+  assert.ok(out);
+  assert.ok(Math.abs(out.info.refOffset + 0.35) < 0.01);
+  assert.ok(Math.abs(out[2].words[0].t - 26) < 0.01);
+});
+
+test('align: long lines sharing the same first 40 characters are not treated as duplicates', () => {
+  const prefix = 'we are the ones who keep on walking through the night ';
+  const yrcLines = Array.from({ length: 6 }, (_, i) => ({
+    t: 5 + i * 5 + 0.4,
+    text: prefix + `chapter ${i} and its unique ending`,
+    words: [{ t: 5 + i * 5 + 0.4, d: 0.25, text: 'word' }]
+  }));
+  const reference = yrcLines.map(l => ({ t: l.t - 0.4, text: l.text }));
+  const out = L.align(yrcLines, reference, 40);
+  assert.ok(out);
+  assert.ok(Math.abs(out.info.refOffset + 0.4) < 0.01);
+});

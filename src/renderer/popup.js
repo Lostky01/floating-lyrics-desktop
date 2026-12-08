@@ -16,7 +16,7 @@ offset.oninput = () => {
 
 // (status line is rendered by desktop-tab.js)
 
-chrome.storage.local.get({ style: 'float', font: 'Poppins', italic: false, fps60: false, syncHud: false, wordStretch: 1, coverStyle: 'fade', coverShape: 'soft', coverPos: 'br', coverSize: 32, coverOpacity: 0.6, coverSpeed: 1, size: 1, color: '#ffffff', customColor: false, coverColor: '#ffffff', customCoverColor: false, visualizer: false, visualizerStyle: 'bars', visualizerBoldness: 4, visualizerContourBoldness: 4, visualizerWaveHeight: 1.5, lyricSmartLayout: true, lyricMaxWidth: 65, lyricMaxHeight: 40, lyricWrap: true, wordOffset: 0, protectedAreas: [], visualizerScale: 0.45, visualizerX: 0, visualizerY: 0, coverScale: 1, coverX: 0, coverY: 0 }).then(s => {
+chrome.storage.local.get({ style: 'float', font: 'Poppins', italic: false, fps60: false, syncHud: false, wordStretch: 1, coverStyle: 'fade', coverShape: 'soft', coverPos: 'br', coverSize: 32, coverOpacity: 0.6, coverSpeed: 1, size: 1, color: '#ffffff', customColor: false, coverColor: '#ffffff', customCoverColor: false, visualizer: false, visualizerStyle: 'bars', visualizerColorMode: 'cover', visualizerColor: '#ffffff', visualizerGradientStart: '#ffffff', visualizerGradientEnd: '#6b70ff', visualizerBoldness: 4, visualizerContourBoldness: 4, visualizerWaveHeight: 1.5, lyricSmartLayout: true, lyricMaxWidth: 65, lyricMaxHeight: 40, lyricWrap: true, wordOffset: 0, protectedAreas: [], visualizerScale: 0.45, visualizerX: 0, visualizerY: 0, coverScale: 1, coverX: 0, coverY: 0 }).then(s => {
   if (s.visualizer) {
     // Desktop capture requires a fresh user gesture after every app launch. Do not leave a
     // checked-but-inactive control behind when the previous renderer session has ended.
@@ -121,8 +121,9 @@ async function refreshSongOffset() {
   const output = document.getElementById('songVal');
   if (!output) return;
   try {
-    const { clock, songOffsets = {} } = await chrome.storage.local.get(['clock', 'songOffsets']);
-    output.textContent = clock?.key ? `${(Math.round((Number(songOffsets[clock.key]) || 0) * 10) / 10).toFixed(1)} s` : 'No active song';
+    const result = await window.fl.desktop.action('getSongOffset');
+    if (!result?.ok) throw new Error(result?.error || 'Unable to read song offset');
+    output.textContent = result.key ? `${Number(result.offset || 0).toFixed(1)} s` : 'Waiting for active song…';
   } catch (error) {
     output.textContent = 'Sync status unavailable';
     console.error('[sync] failed to read current song offset:', error);
@@ -133,29 +134,26 @@ async function nudge(step) {
   buttons.forEach(el => { el.disabled = true; });
   const output = document.getElementById('songVal');
   try {
-    // Main process owns the active SMTC track key. Avoid renderer-side read/modify/write races.
     const result = await window.fl.desktop.action('adjustSongOffset', step);
-    if (!result?.ok) {
-      if (output) output.textContent = result?.error || 'Adjustment failed';
-      console.warn('[sync] adjustment rejected:', result?.error);
-      return;
-    }
-    if (output) output.textContent = `${result.offset.toFixed(1)} s`;
+    if (!result?.ok) throw new Error(result?.error || 'Adjustment failed');
+    if (output) output.textContent = `${Number(result.offset).toFixed(1)} s`;
   } catch (error) {
-    if (output) output.textContent = 'Adjustment failed';
+    if (output) output.textContent = error.message || 'Adjustment failed';
     console.error('[sync] adjustment IPC failed:', error);
   } finally {
     buttons.forEach(el => { el.disabled = false; });
   }
 }
-// Match the Chrome extension exactly: late lyrics add +0.3s,
-// early lyrics subtract -0.3s, accumulated per active song.
+// Original extension semantics: a late lyric is brought forward (+0.3s to
+// the playback clock); an early lyric is delayed (-0.3s).
 document.getElementById('earlier').onclick = () => nudge(0.3);
 document.getElementById('later').onclick = () => nudge(-0.3);
 refreshSongOffset();
+setInterval(refreshSongOffset, 1000);
 chrome.storage.onChanged.addListener(changes => {
   if (changes.clock || changes.songOffsets) refreshSongOffset();
 });
+
 
 
 // Capture Windows desktop output only after the user explicitly enables the visualizer.

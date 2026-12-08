@@ -38,6 +38,11 @@
 <label>Cover accent override <span><input type="checkbox" id="customCoverColor"> <input type="color" id="coverColor"></span></label>
 <label>Music visualizer <input type="checkbox" id="visualizer"></label>
 <label>Visualizer style <select id="visualizerStyle"><option value="bars">Spectrum bars</option><option value="mirror">Mirrored bars</option><option value="wave">Spectrum contour</option><option value="waveform">Waveform (live audio)</option><option value="radial">Radial spectrum</option></select></label>
+<label>Visualizer color mode <select id="visualizerColorMode"><option value="cover">Automatic · cover palette</option><option value="solid">Single custom color</option><option value="gradient">Two-color gradient</option></select></label>
+<label>Visualizer color <input type="color" id="visualizerColor" value="#ffffff"></label>
+<label>Gradient start <input type="color" id="visualizerGradientStart" value="#ffffff"></label>
+<label>Gradient end <input type="color" id="visualizerGradientEnd" value="#6b70ff"></label>
+<p class="hint">Automatic follows the current album artwork. Single color overrides it with one color. Two-color gradient uses the selected start and end colors.</p>
 <label>Spectrum contour boldness <input type="range" id="visualizerContourBoldness" min="1" max="12" step="0.5"></label><p class="hint">Controls the thickness of Spectrum contour (FFT). Thickness is compensated for visualizer scale.</p>
 <label>Waveform boldness <input type="range" id="visualizerBoldness" min="1" max="12" step="0.5"></label><p class="hint">Controls the stroke thickness of Waveform (live audio), independently of its height.</p>
 <label>Waveform height / sensitivity <input type="range" id="visualizerWaveHeight" min="0.5" max="4" step="0.1"></label><p class="hint">Amplifies vertical waveform movement. Increase it to make quieter/low-amplitude audio fluctuations more visible; it does not change audio volume.</p>
@@ -71,7 +76,7 @@
 </section>
 <section id="p3">
 <label><span>All songs: <output id="val"></output> s</span> <input type="range" id="offset" min="-5" max="5" step="0.1"></label>
-<p>This song only: <output id="songVal">Loading…</output></p>
+<p>This song only: <output id="songVal">Waiting for active song…</output></p>
 <p><button id="earlier">Lyrics are late</button> <button id="later">Lyrics are early</button></p>
 </section>
 <section id="p4">
