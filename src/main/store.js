@@ -2,7 +2,7 @@
 // One shared key/value state, exposed to the overlay and settings windows through the chrome.storage shim.
 // Persistent keys go to settings.json; volatile keys (clock, track...) live in memory only.
 const fs = require('node:fs'), path = require('node:path');
-const { VOLATILE, DEFAULT_SETTINGS, DEFAULT_DESKTOP } = require('./constants');
+const { VOLATILE, STYLES, REMOVED_STYLES, DEFAULT_SETTINGS, DEFAULT_DESKTOP } = require('./constants');
 
 class Store {
   constructor(dir, log) {
@@ -11,6 +11,12 @@ class Store {
     this.targets = new Set(); this.listeners = new Set(); this.timers = {};
     fs.mkdirSync(dir, { recursive: true });
     Object.assign(this.state, this._read(this.file));
+    // A style that no longer exists must not leave the overlay or the settings window without a valid style.
+    if (!STYLES.includes(this.state.style)) this.state.style = DEFAULT_SETTINGS.style;
+    if (this.state.styleOpts && typeof this.state.styleOpts === 'object') {
+      this.state.styleOpts = { ...this.state.styleOpts };
+      for (const k of REMOVED_STYLES) delete this.state.styleOpts[k];
+    }
     const d = this._read(this.dfile); Object.assign(this.desktop, d, { hotkeys: { ...DEFAULT_DESKTOP.hotkeys, ...d.hotkeys } });
     // v1 saved "only follow spotify" to disk; from v2 on every player (browsers too) is followed, Spotify preferred.
     if ((d.v || 1) < 2) { if (String(d.allowApps || '').trim().toLowerCase() === 'spotify') this.desktop.allowApps = ''; this.desktop.v = 2; }

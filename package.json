@@ -1,7 +1,7 @@
 {
   "name": "floating-lyrics-desktop",
   "productName": "Floating Lyrics",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Floating synced lyrics overlay for Windows, driven by the system media session (Spotify desktop and more).",
   "main": "src/main/main.js",
   "private": true,
@@ -10,13 +10,15 @@
     "start": "electron .",
     "debug": "set FL_DEBUG=1&& electron .",
     "test": "node --test \"test/*.test.js\"",
-    "dist": "electron-builder --win nsis portable",
-    "pack": "electron-builder --win --dir",
-    "release": "electron-builder --win nsis portable --publish always"
+    "dist": "electron-builder --win nsis --x64",
+    "pack": "electron-builder --win --x64 --dir",
+    "build": "electron-builder --win nsis --x64",
+    "build:portable": "electron-builder --win portable --x64",
+    "build:dir": "electron-builder --win --x64 --dir"
   },
   "devDependencies": {
     "electron": "^37.0.0",
-    "electron-builder": "^26.0.0"
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "com.floatinglyrics.desktop",
@@ -26,30 +28,35 @@
       "assets/**/*",
       "package.json"
     ],
+    "asar": true,
     "asarUnpack": [
       "src/helper/**"
     ],
     "win": {
       "icon": "assets/icon.ico",
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "signAndEditExecutable": true
     },
     "nsis": {
-      "oneClick": true,
-      "perMachine": false,
-      "deleteAppDataOnUninstall": false
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
     },
-    "publish": [
-      {
-        "provider": "generic",
-        "url": "${env.FL_UPDATES_URL}"
-      }
-    ]
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum"
   },
   "dependencies": {
     "electron-updater": "^6.6.2"
-  }
+  },
+  "author": "Floating Lyrics contributors"
 }

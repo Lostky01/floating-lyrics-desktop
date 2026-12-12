@@ -67,6 +67,7 @@
       if (t.wordSync) lines.push(`Word timing: ${t.wordSync.native ? `kept NetEase's own times (the LRC differed by ${t.wordSync.refOffset}s)` : t.wordSync.shift ? `shifted ${t.wordSync.shift}s to match the LRC` : 'matches the LRC'}`);
     } else if (t.status) lines.push(`Lyrics: ${t.status}${t.why ? ` (${t.why.candidates} candidates, none fit)` : ''}`);
     lines.push(`Visualizer: ${s.visualizer?.state || 'off'}${s.visualizer?.message ? ' — ' + s.visualizer.message : ''}`);
+    if (s.visualizerAuto) lines.push(s.visualizerAuto.saved ? `Visualizer auto-start: saved ON · ${s.visualizerAuto.last}${s.visualizerAuto.attempts ? ` (${s.visualizerAuto.attempts} attempt${s.visualizerAuto.attempts > 1 ? 's' : ''})` : ''}` : 'Visualizer auto-start: saved OFF');
     lines.push(`Dynamic regions: ${s.overlay.dynamicEnabled ? 'on' : 'off'} · cover ${s.overlay.occlusion?.cover ? 'hidden' : 'visible'} · lyrics ${s.overlay.occlusion?.lyrics ? 'hidden' : 'visible'} · visualizer ${s.overlay.occlusion?.visualizer ? 'hidden' : 'visible'}`);
     lines.push(`Overlay: ${s.overlay.visible ? 'visible' : s.overlay.exists ? 'hidden' : 'not running'}${s.overlay.gaveUp ? ' (stopped after repeated crashes)' : ''}  |  state: ${lifeText[s.lifecycle] || s.lifecycle}`);
     $('status').textContent = lines.join('\n');

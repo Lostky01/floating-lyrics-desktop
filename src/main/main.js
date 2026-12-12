@@ -15,9 +15,11 @@ const { normalizeTrack } = require('./normalize');
 const { Lifecycle } = require('./lifecycle');
 const { lyrics, findWordTimed } = require('./lyrics');
 const { processCover } = require('./cover');
+const { pickCatalogCover, norm: normCoverText } = require('./cover-match');
+const { createVisualizerGuard, autoState: visualizerAuto } = require('./visualizer-guard');
 const { loadFont, SYSTEM_FONTS } = require('./fonts');
 const { OverlayWindow } = require('./overlay-window');
-const { openSettings } = require('./settings-window');
+const { openSettings, getSettingsWindow } = require('./settings-window');
 const { createTray } = require('./tray');
 const hotkeys = require('./hotkeys');
 const { STYLES, DEFAULT_SETTINGS } = require('./constants');
@@ -98,13 +100,15 @@ app.whenReady().then(() => {
       regionProc.on('exit', code => log(`region watcher exited (${code})`));
     } catch (e) { log(`region watcher unavailable: ${e.message}`); }
   }
-  let tray;
+  let tray, vizGuard = null;
   const lifecycle = new Lifecycle(desktop, {
     show: () => overlay.show(),
     teardown: () => overlay.teardown(),
     setPaused: p => store.set({ showWhilePaused: !!p, pausedOpacity: p?.opacity ?? 1 }),
-    onState: s => { log(`lifecycle: ${s}`); tray?.refresh(); }
+    onState: s => { log(`lifecycle: ${s}`); tray?.refresh(); if (s === 'playing') vizGuard?.onPlaying(); }
   });
+  vizGuard = createVisualizerGuard({ store, log, isPlaying: () => lifecycle.playing, getWindow: getSettingsWindow, openHidden: () => openSettings(store, log, { show: false }) });
+  powerMonitor.on('resume', () => vizGuard.onResume());
   overlay.onRestart = () => { if (lifecycle.state === 'playing' || lifecycle.state === 'paused') overlay.show(); };
   lifecycle.setEnabled(store.get('enabled') !== false);
 
@@ -112,33 +116,33 @@ app.whenReady().then(() => {
   let curKey = '', loadToken = 0, lastList = [], trackInfo = {}, lastPick = null;
   const covers = new Map();                           // key -> Buffer (SMTC artwork or verified catalog fallback)
   const coverFallbackTried = new Set();
-  const normCoverText = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\(.*?\)|\[.*?\]/g, '').replace(/[^\p{L}\p{N}]/gu, '');
-
   // Some SMTC providers expose a Thumbnail object whose stream is genuinely empty.
-  // Give SMTC time to populate first, then use a strict title+artist catalog match.
+  // Give SMTC time to populate first, then use a strict catalog match on title + artist + ALBUM: the same song is
+  // on several releases with different covers, so the album decides which one is meant.
   async function fallbackCover(key, sessionInfo) {
     if (covers.has(key) || coverFallbackTried.has(key)) return;
     coverFallbackTried.add(key);
     try {
-      const query = new URLSearchParams({ term: `${sessionInfo.title} ${sessionInfo.artist}`, entity: 'song', limit: '12' });
-      const response = await fetch(`https://itunes.apple.com/search?${query}`, { signal: AbortSignal.timeout(6500) });
-      if (!response.ok) throw new Error(`catalog returned HTTP ${response.status}`);
-      const body = await response.json();
-      const wantedTitle = normCoverText(sessionInfo.title), wantedArtist = normCoverText(sessionInfo.artist);
-      const match = (body.results || []).map(item => {
-        const title = normCoverText(item.trackName), artist = normCoverText(item.artistName);
-        const titleMatch = title === wantedTitle || (wantedTitle.length > 4 && (title.includes(wantedTitle) || wantedTitle.includes(title)));
-        const artistMatch = !wantedArtist || artist === wantedArtist || (wantedArtist.length > 3 && (artist.includes(wantedArtist) || wantedArtist.includes(artist)));
-        return { item, score: (titleMatch ? 2 : 0) + (artistMatch ? 2 : 0) };
-      }).filter(x => x.score >= (wantedArtist ? 4 : 2)).sort((a, b) => b.score - a.score)[0]?.item;
-      if (!match?.artworkUrl100 || covers.has(key)) return;
+      const search = async params => {
+        const response = await fetch(`https://itunes.apple.com/search?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(6500) });
+        if (!response.ok) throw new Error(`catalog returned HTTP ${response.status}`);
+        return (await response.json()).results || [];
+      };
+      const want = { title: sessionInfo.title, artist: sessionInfo.artist, album: sessionInfo.album };
+      let match = null;
+      if (normCoverText(want.album)) match = pickCatalogCover({ ...want, results: await search({ term: `${want.album} ${want.artist}`, entity: 'album', limit: '15' }) });
+      if (!match) match = pickCatalogCover({ ...want, results: await search({ term: `${want.title} ${want.artist}`, entity: 'song', limit: '25' }) });
+      if (!match?.artworkUrl100 || covers.has(key)) {
+        if (!match) log(`cover: no catalog release matches "${key}" on album "${want.album || '?'}"; showing no cover instead of a wrong one`);
+        return;
+      }
       const imageUrl = match.artworkUrl100.replace(/\d+x\d+bb\./, '600x600bb.');
       const imageResponse = await fetch(imageUrl, { signal: AbortSignal.timeout(6500) });
       if (!imageResponse.ok) throw new Error(`artwork returned HTTP ${imageResponse.status}`);
       const bytes = Buffer.from(await imageResponse.arrayBuffer());
       if (!bytes.length || bytes.length > 20 * 1024 * 1024 || covers.has(key)) return;
       covers.set(key, bytes);
-      log(`cover: catalog fallback received ${bytes.length} bytes for "${key}"`);
+      log(`cover: catalog fallback received ${bytes.length} bytes for "${key}" from release "${match.collectionName || '?'}"`);
       lateCover(key);
     } catch (e) { log(`cover: catalog fallback unavailable for "${key}": ${e.message}`); }
   }
@@ -294,18 +298,34 @@ app.whenReady().then(() => {
   ipcMain.handle('desktop:set', (_e, patch) => { store.setDesktop(ipcSafe(patch || {})); return true; });
   ipcMain.handle('desktop:status', () => ipcSafe({
     version: app.getVersion(), platform: process.platform, lifecycle: lifecycle.state,
-    media: { ...media.status, alive: media.alive() }, visualizer: visualizerStatus,
+    media: { ...media.status, alive: media.alive() }, visualizer: visualizerStatus, visualizerAuto: { ...visualizerAuto, saved: !!store.get('visualizer') },
     session: lastPick ? { app: lastPick.session.app, status: lastPick.session.status, title: lastPick.session.title, artist: lastPick.session.artist, skip: lastPick.skip } : null,
     players: lastList.map(s => `${s.app} (${s.status})`),
     track: trackInfo, overlay: overlay.info(), hotkeyFailures, logFile: log.file
   }));
-  const activeSongKey = () => resolveActiveSongKey({
-    hasActiveSession: !!lastPick && !lastPick.skip,
-    currentKey: curKey,
-    clockKey: store.get('clock')?.key,
-    trackInfoKey: trackInfo?.key,
-    trackKey: store.get('track')?.key
-  });
+  // The overlay applies per-song offsets with songOffsets[clock.key], so the Sync tab must use that same key.
+  // A fresh clock (kept alive every second while the helper runs, even when paused) is the best proof of an active song;
+  // the session picker is only a fallback, so a transient "no session" sample can never leave the tab waiting forever.
+  let syncDiagAt = 0;
+  const activeSongKey = () => {
+    const clock = store.get('clock');
+    const clockFresh = !!clock?.key && Date.now() - (clock.seen || 0) < 15000;
+    const sessionKey = lastPick && !lastPick.skip
+      ? (() => { const n = normalizeTrack(lastPick.session); return `${n.title}|${n.artist}`; })()
+      : '';
+    const key = resolveActiveSongKey({
+      hasActiveSession: clockFresh || (!!lastPick && !lastPick.skip),
+      currentKey: clockFresh && clock.key ? clock.key : (curKey || sessionKey),
+      clockKey: clock?.key,
+      trackInfoKey: trackInfo?.key,
+      trackKey: store.get('track')?.key
+    });
+    if (!key && Date.now() - syncDiagAt > 10000) {
+      syncDiagAt = Date.now();
+      log(`sync: no active song (pick=${lastPick ? (lastPick.skip ? 'skipped:' + lastPick.skip : 'ok') : 'none'}, curKey="${curKey}", clock=${clock ? `"${clock.key}" ${Date.now() - (clock.seen || 0)}ms old` : 'none'}, players=${lastList.length})`);
+    }
+    return key;
+  };
 
   ipcMain.handle('desktop:action', (_e, name, arg) => {
     if (name === 'visualizerData') { overlay.sendVisualizerFrame(arg); return true; }
@@ -354,4 +374,5 @@ app.whenReady().then(() => {
 
   // Open the settings window only after every IPC handler above exists.
   if (!startedHidden) openSettings(store, log);
+  else if (store.get('visualizer')) openSettings(store, log, { show: false });   // hosts the audio capture, so it must exist even when the app starts in the tray
 });

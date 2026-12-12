@@ -19,7 +19,7 @@ test('per-song correction buttons retain extension directions and use main-proce
   assert.match(popup, /desktop\.action\('adjustSongOffset', step\)/);
   const main = fs.readFileSync(path.join(root, 'src/main/main.js'), 'utf8');
   assert.match(main, /name === 'adjustSongOffset'/);
-  assert.match(main, /const activeSongKey = \(\) => resolveActiveSongKey/);
+  assert.match(main, /const activeSongKey = \(\) => \{[\s\S]*resolveActiveSongKey\(/);
   assert.match(main, /offsets\[key\] = Math\.round/);
   assert.match(main, /store\.set\(\{ songOffsets: offsets \}\)/);
 });

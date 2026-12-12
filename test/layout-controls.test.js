@@ -21,3 +21,26 @@ test('dynamic awareness can be disabled independently and fullscreen override re
   assert.match(constants, /dynamicOverlay: true/);
   assert.match(constants, /restorePositions: 'remember'/);
 });
+
+
+test('visualizer has an independent rotation control and transform', () => {
+  const html = read('src/renderer/settings.html');
+  const overlay = read('src/renderer/overlay.js');
+  const constants = read('src/main/constants.js');
+  assert.match(html, /id="visualizerRotation" min="-180" max="180" step="1"/);
+  assert.match(overlay, /rotate\(var\(--viz-rotation, 0deg\)\)/);
+  assert.match(overlay, /--viz-rotation/);
+  assert.match(constants, /visualizerRotation: 0/);
+});
+
+
+test('visualizer rotation is loaded by settings, persisted, and applied by the overlay', () => {
+  const popup = read('src/renderer/popup.js');
+  const html = read('src/renderer/settings.html');
+  const overlay = read('src/renderer/overlay.js');
+  assert.match(html, /id="visualizerRotation"/);
+  assert.match(popup, /visualizerRotation: 0/);
+  assert.match(popup, /el\.addEventListener\('input', save\)/);
+  assert.match(overlay, /--viz-rotation/);
+  assert.match(overlay, /rotate\(var\(--viz-rotation, 0deg\)\)/);
+});

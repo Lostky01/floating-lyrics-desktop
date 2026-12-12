@@ -42,7 +42,7 @@
     @keyframes bx { to { left: calc(100% - var(--cs)); } }
     @keyframes by { to { top: calc(100% - var(--cs)); } }
     @media (prefers-reduced-motion: reduce) { .cover, .cover * { animation: none !important; } }
-    .visualizer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .82; transform: translate3d(var(--viz-x, 0px), var(--viz-y, 0px), 0) scale(var(--viz-scale, .45)); transform-origin: center center; }
+    .visualizer { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .82; transform: translate3d(var(--viz-x, 0px), var(--viz-y, 0px), 0) rotate(var(--viz-rotation, 0deg)) scale(var(--viz-scale, .45)); transform-origin: center center; }
     .line { position: absolute; z-index: 2; max-width: min(65vw, calc(100vw - 32px)); font-family: var(--font), sans-serif; font-style: var(--fs, normal); font-weight: 700; line-height: 1.35; padding: .15em .35em; overflow-wrap: break-word;
       font-size: calc(clamp(16px, min(2.8vw, 4.8vmin), 96px) * var(--size));
       color: var(--text, var(--c, #ffffff));
@@ -50,8 +50,8 @@
     :is(.subtitle, .box, .karaoke, .glass, .pop, .typewriter, .marker, .cinema, .burst, .assemble, .crawl) .line { width: fit-content; max-width: 80vw; }
     .box .line { background: rgb(0 0 0 / var(--bg, .7)); padding: 8px 18px; border-radius: 10px; text-shadow: none; }
     .glass .line { background: color-mix(in srgb, color-mix(in srgb, var(--c) 30%, #000) calc(var(--bg, .6) * 100%), transparent); backdrop-filter: blur(14px); padding: 12px 26px; border-radius: 99px; }
-    .karaoke .line { color: transparent; text-shadow: none; filter: drop-shadow(0 2px 3px #000); }
-    .karaoke .kw { color: transparent; background: linear-gradient(90deg, var(--text, var(--c)) var(--p, 0%), var(--unsung, #fff) var(--p, 0%)); -webkit-background-clip: text; background-clip: text; }
+    .karaoke .line { color: transparent; background: transparent !important; background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none; }
+    .karaoke .kw { display: inline-block; color: transparent; background: linear-gradient(90deg, var(--text, var(--c)) var(--p, 0%), var(--unsung, #fff) var(--p, 0%)); -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 3px #000); }
     .neon .line { color: #fff; text-shadow: 0 0 4px #fff, 0 0 calc(12px * var(--glow, 1)) var(--text, var(--c)), 0 0 calc(30px * var(--glow, 1)) var(--text, var(--c2, var(--c))), 0 0 calc(60px * var(--glow, 1)) var(--text, var(--c3, var(--c))); }
     .outline .line { -webkit-text-stroke: var(--stroke, 6px) #000; paint-order: stroke fill; text-shadow: 2px 2px 0 var(--text, var(--c)), 4px 4px 0 var(--text, var(--c2, var(--c))), 6px 6px 0 var(--text, var(--c3, var(--c))), 9px 9px 0 #000; }
     .pop .line { font-size: calc(clamp(24px, min(5vw, 8.5vmin), 170px) * var(--size)); animation: pop .35s var(--ease, cubic-bezier(.2, 1.8, .4, 1)) both; }
@@ -81,6 +81,7 @@
     @keyframes swing { from { transform: perspective(700px) rotateY(-35deg); } to { transform: perspective(700px) rotateY(35deg); } }
     @keyframes jitter { 80% { translate: -6px 0; filter: hue-rotate(90deg); } 90% { translate: 6px 0; filter: hue-rotate(-90deg); } }
     .karaoke .line.letters { background: none; color: var(--unsung, #fff); filter: drop-shadow(0 3px 3px #000a); }
+    .letters { letter-spacing: var(--tracking, .06em); }
     .letters .ch { position: relative; paint-order: stroke fill; -webkit-text-stroke: var(--stroke, 6px) #14122b; transition: color .12s, text-shadow .12s; }
     .anime .ch.sung { color: var(--text, var(--c)); -webkit-text-stroke-color: #fff; text-shadow: 0 0 2px var(--rim, transparent), 0 0 3px var(--rim, transparent), 0 0 4px var(--rim, transparent), var(--fx, 0 0 12px var(--text, var(--c))); }
     .glow .ch { -webkit-text-stroke-width: 0; }
@@ -105,7 +106,14 @@
     :is(.kinetic, .solo, .mask, .drop, .blurin, .flip, .split, .shout, .hollow) .line { width: fit-content; max-width: 80vw; animation: none; text-align: center; }
     :is(.kinetic, .solo, .mask, .drop, .blurin, .flip, .split, .shout) .w { display: inline-block; font-size: var(--f, 1em); }
     :is(.mask, .kinetic) .m { display: inline-block; overflow: hidden; vertical-align: bottom; padding: .12em .25em; margin: -.12em -.25em; }
-    .kinetic .line { display: flex; flex-direction: column; align-items: center; line-height: .95; font-weight: 900; font-size: calc(clamp(22px, min(4.2vw, 7.5vmin), 140px) * var(--size)); }
+    .kinetic .line { display: flex; flex-direction: column; align-items: center; line-height: .95; font-weight: 900; font-size: calc(clamp(22px, min(4.2vw, 7.5vmin), 140px) * var(--size)); background: transparent !important; background-image: none !important; box-shadow: none !important; text-shadow: none !important; filter: none; }
+    /* The moving word is clipped by .m. Put its glow on the clipped wrapper's rendered alpha,
+       not on inherited text-shadow: inherited shadows are clipped to the wrapper rectangle. */
+    .kinetic .m { background: transparent !important; box-shadow: none !important; text-shadow: none !important; filter: drop-shadow(0 2px 3px #000b) drop-shadow(0 0 9px var(--c)); }
+    .kinetic .w { text-shadow: none !important; filter: none; }
+    .stage.kinetic .line, .stage.karaoke .line { background-color: transparent !important; background-image: none !important; box-shadow: none !important; }
+    .stage.kinetic .line { color: var(--text, var(--c, #fff)); }
+
     .solo .line { display: grid; place-items: center; font-weight: 900; line-height: 1; font-size: calc(clamp(36px, min(9vw, 16vmin), 300px) * var(--size)); }
     .solo .w { grid-area: 1 / 1; opacity: 0; }
     .solo .w.live { opacity: 1; animation: soloin .28s cubic-bezier(.2, 1.8, .4, 1); }
@@ -113,16 +121,53 @@
     .hollow .line { text-shadow: none; filter: drop-shadow(0 2px 3px #000a); }
     .hollow .ch { color: transparent; -webkit-text-stroke: max(1.5px, .035em) var(--text, var(--c)); transition: color .18s, text-shadow .18s; }
     .hollow .ch.sung { color: var(--text, var(--c)); text-shadow: 0 0 12px var(--text, var(--c)); }
-    .minimal .line { color: var(--text, #fff); text-shadow: 0 2px 12px #000d; font-weight: 500; letter-spacing: .015em; }
-    .pill .line { background: #090b16b8; border: 1px solid color-mix(in srgb, var(--c) 70%, white); border-radius: 999px; padding: .35em .85em; backdrop-filter: blur(12px); box-shadow: 0 5px 24px #0008, 0 0 22px var(--c2, var(--c)); }
-    .emboss .line { color: #e9efff; text-shadow: 0 1px 0 #fff8, 0 -2px 1px #000b, 0 5px 10px #000c, 0 0 20px var(--c); }
-    .duotone .line { color: transparent; background: linear-gradient(115deg, #fff 0%, var(--c) 38%, var(--c2, var(--c)) 70%, var(--c3, var(--c))); background-clip: text; filter: drop-shadow(0 2px 3px #000) drop-shadow(0 0 14px var(--c2, var(--c))); }
     @keyframes soloin { from { scale: .4; } }
+    :is(.stamp, .slot, .decode, .rubber, .slice, .flicker, .longshadow, .tracking, .redact, .swing, .echo, .underline, .focus, .hop) .line { width: fit-content; max-width: 80vw; animation: none; text-align: center; }
+    :is(.stamp, .rubber, .flicker, .slice, .longshadow, .tracking, .redact, .swing, .echo, .underline, .focus) .w { display: inline-block; }
+    .stamp .line { font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 3px #000b); }
+    .stamp .w { padding: .02em .22em; margin: .1em .1em; rotate: var(--r); border: .07em solid currentColor; border-radius: .12em; background: color-mix(in srgb, currentColor 9%, transparent); }
+    .stamp .line.fd .w { outline: .035em solid currentColor; outline-offset: .07em; }
+    .stamp .line.fn .w { border-color: transparent; background: none; }
+    .rubber .w { transform-origin: 50% 100%; }
+    .longshadow .line { color: var(--text, #fff); text-shadow: none; }
+    .sl { position: relative; }
+    .sl b { display: block; font-weight: inherit; clip-path: inset(-1em -1em 50% -1em); }
+    .sl b.lo { position: absolute; inset: 0; clip-path: inset(50% -1em -1em -1em); }
+    .slot .line, .decode .line { text-shadow: none; filter: drop-shadow(0 2px 3px #000b) drop-shadow(0 0 10px var(--c)); }
+    .slot .ch { position: relative; overflow: hidden; line-height: 1.15; vertical-align: bottom; }
+    .slot .sz { display: block; visibility: hidden; }
+    .slot .reel2 { position: absolute; left: 0; right: 0; top: 0; }
+    .slot .reel2 > span { display: block; height: 1.15em; line-height: 1.15; text-align: center; }
+    .decode .ch { opacity: 0; text-align: center; }
+    .decode .ch.scr { opacity: .85; color: var(--c2, var(--c)); }
+    .decode .ch.lock { opacity: 1; animation: lockflash .4s ease-out; }
+    @property --p { syntax: '<number>'; inherits: false; initial-value: 0; }
+    .swing .w { transform-origin: 50% 0; margin: 0 .05em; }
+    .redact .w { position: relative; margin: 0 .12em; }
+    .redact .bar { position: absolute; inset: .1em -.08em; background: #0b0b0f; border-radius: .08em; box-shadow: 0 0 0 1px #fff3; transform-origin: 100% 50%; }
+    .underline .w { position: relative; margin: 0 .08em; }
+    .underline .w::after { content: ''; position: absolute; left: 0; right: 0; bottom: -.06em; height: var(--ul, .1em); border-radius: 99px; background: var(--c); box-shadow: 0 0 10px var(--c); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; }
+    .focus .w { position: relative; padding: 0 .2em; opacity: .5; transition: opacity .15s, scale .15s; }
+    .focus .w.live { opacity: 1; scale: 1.08; }
+    .focus .w::before, .focus .w::after { content: ''; position: absolute; width: .3em; height: .3em; border: .06em solid var(--c); opacity: 0; transition: opacity .12s; }
+    .focus .w::before { left: 0; top: .02em; border-right: 0; border-bottom: 0; }
+    .focus .w::after { right: 0; bottom: .02em; border-left: 0; border-top: 0; }
+    .focus .w.live::before, .focus .w.live::after { opacity: 1; }
+    .hop .ch { display: inline-block; }
+    @keyframes lockflash { 0% { filter: brightness(3); scale: 1.25; } 100% { filter: none; scale: 1; } }
     .ring .line { left: 50%; top: 50%; width: 0; height: 0; padding: 0; animation: spin 24s linear infinite; }
     .ring .ch { position: absolute; transform: translate(-50%, -50%) rotate(var(--a)) translateY(calc(var(--rad) * -1)); }
     .ticker .line { white-space: nowrap; max-width: none; left: 100%; background: #000c; border-block: 3px solid var(--c); animation: ticker var(--len) linear forwards; }
     .cursor .line { max-width: 320px; width: max-content; font-size: calc(22px * var(--size)); animation: none; transition: left .15s, top .15s; }
-    .ransom .ch { background: var(--paper); color: #111; text-shadow: none; padding: 0 .12em; margin: 0 .03em; rotate: var(--r); box-shadow: 2px 3px 5px #0008; }
+    .ransom .ch { position: relative; background: var(--paper); color: var(--ink, #111); text-shadow: none; padding: 0 .12em; margin: 0 .03em; rotate: var(--r);
+      font-family: var(--rf, var(--font), sans-serif); font-weight: var(--rw, 700); font-size: var(--rz, 1em); border-radius: var(--rr, 0); clip-path: var(--clip, none); }
+    .ransom .wd { display: inline-block; filter: var(--rsf, drop-shadow(2px 3px 3px #0009)); }
+    .ransom .ch.shuffle { animation: rshuffle var(--jt, .6s) steps(1) var(--jd, 0s) infinite; }
+    .ransom .ch.wobble { animation: rwobble var(--jt, 1.7s) ease-in-out var(--jd, 0s) infinite; }
+    .ransom .ch.flutter { animation: rflutter var(--jt, 1.25s) ease-in-out var(--jd, 0s) infinite; }
+    @keyframes rshuffle { 0% { rotate: var(--r); left: 0; top: 0; } 33% { rotate: var(--r2); left: var(--x2); top: var(--y2); } 66% { rotate: var(--r3); left: var(--x3); top: var(--y3); } }
+    @keyframes rwobble { 0%, 100% { rotate: calc(var(--r) - 5deg); } 50% { rotate: calc(var(--r) + 5deg); } }
+    @keyframes rflutter { 0%, 100% { top: 0; rotate: var(--r); } 50% { top: -.14em; rotate: calc(var(--r) + 5deg); } }
     .assemble .line { text-align: center; animation: none; }
     .crawl .line { text-align: center; animation: crawl var(--len) linear forwards; }
     @keyframes burst { from { opacity: 0; scale: 3; } }
@@ -172,6 +217,26 @@
     .shine .spin::after { content: ''; position: absolute; inset: -50%; background: linear-gradient(105deg, #0000 40%, #fff9 50%, #0000 60%); animation: sweep calc(var(--speed) / 3) ease-in-out infinite; pointer-events: none; }
     .ken .spin { overflow: hidden; border-radius: 6%; box-shadow: 0 10px 36px var(--c); }
     .ken .art { animation: kenb calc(var(--speed) * 1.5) ease-in-out infinite alternate; }
+    .film .spin { position: relative; border-radius: 3%; overflow: hidden; box-shadow: 0 8px 26px #000a; }
+    .film .spin::before, .film .spin::after { content: ''; position: absolute; top: 0; bottom: 0; width: 11%; z-index: 2; pointer-events: none; background-color: #101010;
+      background-image: repeating-linear-gradient(180deg, #e6e6e6 0 9px, transparent 9px 20px); background-size: 45% 100%; background-position: 50% 0; background-repeat: no-repeat;
+      animation: filmroll calc(var(--speed) / 6) linear infinite; }
+    .film .spin::before { left: 0; } .film .spin::after { right: 0; }
+    .coin .art { border-radius: 50%; box-shadow: 0 0 0 .5vmin #f6d365, 0 10px 30px #000a; }
+    .coin .spin { animation: coinspin calc(var(--speed) / 2.5) linear infinite; }
+    .hover .art { border-radius: 8%; box-shadow: 0 18px 30px #0009; }
+    .hover .spin { animation: hoverfloat calc(var(--speed) / 2) ease-in-out infinite alternate; }
+    .spot .art { border-radius: 8%; mask: radial-gradient(circle at center, #000 28%, #0004 62%) 0 50% / 220% 220% no-repeat; animation: spotmove calc(var(--speed) / 2) ease-in-out infinite alternate; }
+    .tape .spin { position: relative; }
+    .tape .art { border: 1.2vmin solid #fff; border-bottom-width: 3.4vmin; box-sizing: border-box; box-shadow: 0 8px 18px #0008; rotate: -3deg; }
+    .tape .spin::before, .tape .spin::after { content: ''; position: absolute; width: 34%; height: 14%; background: #f3e6b3cc; box-shadow: 0 1px 3px #0005; z-index: 2; rotate: -38deg; }
+    .tape .spin::before { left: -8%; top: -4%; } .tape .spin::after { right: -8%; bottom: 8%; }
+    .blob .art { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; box-shadow: 0 0 30px var(--c); animation: blobmorph calc(var(--speed) * 1.2) ease-in-out infinite; }
+    @keyframes filmroll { to { background-position: 50% 20px; } }
+    @keyframes coinspin { from { transform: perspective(700px) rotateY(0deg); } to { transform: perspective(700px) rotateY(360deg); } }
+    @keyframes hoverfloat { from { transform: perspective(800px) rotateX(8deg) rotateY(-12deg) translateY(2%); } to { transform: perspective(800px) rotateX(-6deg) rotateY(12deg) translateY(-3%); } }
+    @keyframes spotmove { to { mask-position: 100% 50%; } }
+    @keyframes blobmorph { 0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; } 50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; } }
     @keyframes dots { from { mask-size: 5px 5px; } to { mask-size: 14px 14px; } }
     @keyframes scanmove { to { background-position: 0 8px; } }
     @keyframes flicker { 0%, 92%, 100% { opacity: 1; } 94% { opacity: .7; } 96% { opacity: .9; } }
@@ -269,7 +334,7 @@
   document.documentElement.append(host);
 
   let s = {}, shown = '', spot = 0, current = null, last = 0, loadedFont = '', shownIdx = -2, shownAt = 0, progAt = 0, viewNow = 0, hudAt = 0, model = { for: null, rate: 3 }, stats = { builds: 0, jumps: 0, backs: 0 },
-    plan = { words: [], letters: [], fx: [], spans: [] };
+    plan = { words: [], letters: [], fx: [], spans: [], scr: [] };
   let visualizerFrameData = { frequency: [], waveform: [] }, visualizerDirty = false, visualizerCleared = true, visualizerLastDraw = 0, visualizerCtx = null;
   let occlusion = { cover: false, lyrics: false, visualizer: false };
   window.addEventListener('fl-visualizer-frame', e => { const d = e.detail; visualizerFrameData = Array.isArray(d) ? { frequency: d.slice(0, 48), waveform: [] } : { frequency: Array.isArray(d?.frequency) ? d.frequency.slice(0, 48) : [], waveform: Array.isArray(d?.waveform) ? d.waveform.slice(0, 512) : [] }; visualizerDirty = true; });
@@ -420,7 +485,7 @@
     stage.style.setProperty('--cover-scale', String(Number.isFinite(Number(s.coverScale)) ? Number(s.coverScale) : 1));
     stage.style.setProperty('--cover-x', `${Number(s.coverX) || 0}px`); stage.style.setProperty('--cover-y', `${Number(s.coverY) || 0}px`);
     stage.style.setProperty('--viz-scale', String(Number.isFinite(Number(s.visualizerScale)) ? Number(s.visualizerScale) : 0.45));
-    stage.style.setProperty('--viz-x', `${Number(s.visualizerX) || 0}px`); stage.style.setProperty('--viz-y', `${Number(s.visualizerY) || 0}px`);
+    stage.style.setProperty('--viz-x', `${Number(s.visualizerX) || 0}px`); stage.style.setProperty('--viz-y', `${Number(s.visualizerY) || 0}px`); stage.style.setProperty('--viz-rotation', `${Number(s.visualizerRotation) || 0}deg`);
     buildCover(kind, s.track?.image);
     caption.textContent = s.track?.key.split('|')[0] || '';
     if (s.track?.image && art.src !== s.track.image) {
@@ -603,13 +668,18 @@
   }
 
   // Real word timing → clean words: trimmed text, "followed by a space" flag, never zero length.
-  function normWords(words) {
+  function normWords(words, lineStart = -Infinity, nextLineStart = Infinity) {
     const out = [];
+    const safeEnd = Number.isFinite(nextLineStart) ? Math.max(lineStart, nextLineStart - 0.025) : nextLineStart;
     for (const w of words) {
       const raw = w.text || '', body = raw.trim();
       if (!body) { if (out.length) out.at(-1).sp = true; continue; }
       if (/^\s/.test(raw) && out.length) out.at(-1).sp = true;
-      out.push({ text: body, sp: /\s$/.test(raw), t: w.t, d: w.d > 0 ? w.d : 0.12 });
+      const rawStart = Number.isFinite(Number(w.t)) ? Number(w.t) : lineStart;
+      const t = Number.isFinite(safeEnd) ? Math.min(safeEnd, Math.max(lineStart, rawStart)) : Math.max(lineStart, rawStart);
+      const rawDuration = Number(w.d) > 0 ? Number(w.d) : 0.12;
+      const d = Number.isFinite(safeEnd) ? Math.max(0.035, Math.min(rawDuration, safeEnd - t)) : rawDuration;
+      out.push({ text: body, sp: /\s$/.test(raw), t, d });
     }
     return out;
   }
@@ -635,6 +705,15 @@
     for (const l of plan.letters) {
       const on = now >= l.t;
       if (on !== l.on) { l.on = on; l.el.classList.toggle('sung', on); }
+    }
+    for (const c of plan.scr) {
+      const phase = now >= c.t ? 2 : now >= c.t - c.lead ? 1 : 0;
+      const q = phase === 1 ? Math.floor(now * 16) : -1;
+      if (phase === c.phase && q === c.q) continue;
+      c.phase = phase; c.q = q;
+      c.el.textContent = phase === 1 ? c.chars[Math.floor(((Math.sin(q * 12.9898 + c.i * 78.233) * 43758.5453) % 1 + 1) % 1 * c.chars.length)] : c.ch;
+      c.el.classList.toggle('scr', phase === 1);
+      c.el.classList.toggle('lock', phase === 2);
     }
     for (const g of plan.spans) {
       const on = now >= g.t0 && now < g.t1;
@@ -708,7 +787,98 @@
     split:   { d: .5, pre: .25, e: 'cubic-bezier(.1, .9, .2, 1)', f: n => [{ opacity: 0, translate: `${n % 2 ? 60 : -60}vw 0`, filter: 'blur(10px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }] },
     shout:   { d: .45, pre: .1, e: 'ease-out', f: () => [{ opacity: 0, scale: .2 }, { opacity: 1, scale: 1.55, offset: .55 }, { scale: 1 }] }
   };
-  const CASE_DEFAULT = { kinetic: 'UPPER', solo: 'UPPER' };
+  const stageAccent = () => getComputedStyle(stage).getPropertyValue('--c').trim() || '#888888';
+  Object.assign(WORDFX, {
+    stamp:   { d: .35, pre: .15, e: 'cubic-bezier(.2, 1.4, .4, 1)', f: () => [{ opacity: 0, scale: 2.6 }, { opacity: 1, scale: .94, offset: .55 }, { opacity: 1, scale: 1 }] },
+    rubber:  { d: .7, pre: .18, e: 'ease-out', f: () => [{ opacity: 0, scale: '.5 .1' }, { opacity: 1, scale: '.85 1.35', offset: .35 }, { scale: '1.1 .85', offset: .6 }, { scale: '.97 1.05', offset: .8 }, { scale: '1 1' }] },
+    flicker: { d: .6, pre: .15, e: 'linear', f: () => [{ opacity: 0, filter: 'brightness(1)', offset: 0 }, { opacity: 1, filter: 'brightness(2.2)', offset: .1 }, { opacity: 0, filter: 'brightness(1)', offset: .2 },
+      { opacity: 1, filter: 'brightness(2)', offset: .32 }, { opacity: .15, offset: .45 }, { opacity: 1, filter: 'brightness(1.6)', offset: .58 }, { opacity: .5, offset: .7 }, { opacity: 1, filter: 'brightness(1)', offset: 1 }] },
+    tracking: { d: .7, pre: .3, e: 'cubic-bezier(.2, .8, .2, 1)', f: (n, o) => [{ opacity: 0, letterSpacing: `${clamp(Number(o.spread ?? 0.5), 0.1, 1) * 1.2}em`, filter: 'blur(6px)' }, { opacity: 1, letterSpacing: '0em', filter: 'blur(0px)' }] },
+    longshadow: { d: .5, pre: .2, e: 'cubic-bezier(.2, .9, .3, 1)', f: (n, o) => {
+      const len = clamp(Math.round(Number(o.shadowLen ?? 30)), 10, 60), [dx, dy] = { 'down-right': [1, 1], 'down-left': [-1, 1], 'up-right': [1, -1], 'up-left': [-1, -1] }[o.dir || 'down-right'];
+      const col = `color-mix(in srgb, ${stageAccent()} 60%, #000)`;
+      const flat = Array.from({ length: len }, () => `0px 0px 0 ${col}`).join(', ');
+      const full = Array.from({ length: len }, (_, i) => `${dx * (i + 1)}px ${dy * (i + 1)}px 0 ${col}`).join(', ');
+      return [{ opacity: 0, translate: '0 .3em', textShadow: flat }, { opacity: 1, translate: '0 0', textShadow: full }];
+    } }
+  });
+  Object.assign(WORDFX, {
+    swing: { d: .85, pre: .25, e: 'ease-in-out', f: () => [{ opacity: 0, transform: 'rotate(-85deg)' }, { opacity: 1, transform: 'rotate(14deg)', offset: .35 }, { transform: 'rotate(-7deg)', offset: .6 }, { transform: 'rotate(3deg)', offset: .8 }, { transform: 'rotate(0deg)' }] },
+    echo: { d: .55, pre: .18, e: 'cubic-bezier(.2, .9, .3, 1)', f: () => {
+      const c = stageAccent(), mix = p => `color-mix(in srgb, ${c} ${p}%, transparent)`;
+      return [{ opacity: 0, textShadow: `-1.1em 0 0 ${mix(30)}, -.75em 0 0 ${mix(50)}, -.4em 0 0 ${mix(70)}` }, { opacity: 1, textShadow: `0em 0 0 ${mix(30)}, 0em 0 0 ${mix(50)}, 0em 0 0 ${mix(70)}` }];
+    } }
+  });
+  const CASE_DEFAULT = { kinetic: 'UPPER', solo: 'UPPER', stamp: 'UPPER', slot: 'UPPER', decode: 'UPPER' };
+  const SCRAMBLE = { letters: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', binary: '01', symbols: '#$%&*+=?@<>/|~^', katakana: 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン' };
+
+  // Ransom note: palette, fonts, cut shape, shadow and motion are all per-letter and per-line settings.
+  const RANSOM_PAPER = {
+    classic:   { p: ['#ffffff', '#ffe45c', '#ff9db0', '#a8e6ff'], ink: '#111' },
+    pastel:    { p: ['#ffd6e0', '#d6f5e3', '#d6e4ff', '#fff3c4', '#e8d6ff'], ink: '#2b2b3a' },
+    newsprint: { p: ['#f1ead8', '#e4dcc6', '#d8d0b8', '#f7f3e8'], ink: '#222' },
+    neon:      { p: ['#ff2bd6', '#2bf0ff', '#c6ff2b', '#ffb62b'], ink: '#111' },
+    cover:     { p: ['color-mix(in srgb, var(--c) 55%, #fff)', 'color-mix(in srgb, var(--c2, var(--c)) 55%, #fff)', 'color-mix(in srgb, var(--c3, var(--c)) 55%, #fff)', '#ffffff'], ink: '#111' },
+    mono:      { p: ['#ffffff'], ink: '#111' },
+    noir:      { p: ['#101010', '#1c1c1c', '#2a2a2a'], ink: '#f4f4f4' }
+  };
+  const RANSOM_FONTS = {
+    'mixed serif': [['Georgia', 700], ['Times New Roman', 700], ['Palatino Linotype', 700], ['Garamond', 700], ['Book Antiqua', 700]],
+    'mixed wild': [['Impact', 400], ['Georgia', 700], ['Courier New', 700], ['Arial Black', 400], ['Comic Sans MS', 700], ['Trebuchet MS', 700], ['Times New Roman', 700], ['Consolas', 700], ['Brush Script MT', 400], ['Verdana', 700]]
+  };
+  const RANSOM_SHADOW = { soft: 'drop-shadow(2px 3px 3px #0009)', hard: 'drop-shadow(3px 3px 0 #000)', none: 'none' };
+  // Enter animations avoid the `rotate`, `top` and `left` properties: the idle motion owns those.
+  const RANSOM_ENTER = {
+    stamp: () => ({ f: [{ opacity: 0, scale: 2.6, transform: 'rotate(25deg)' }, { opacity: 1, scale: 1, transform: 'rotate(0deg)' }], e: 'cubic-bezier(.2, 1.9, .4, 1)', d: .24, pre: .12 }),
+    pop:   () => ({ f: [{ opacity: 0, scale: 0 }, { opacity: 1, scale: 1 }], e: 'cubic-bezier(.3, 2.2, .5, 1)', d: .35, pre: .1 }),
+    drop:  () => ({ f: [{ opacity: 0, translate: '0 -3.5em', transform: 'rotate(-40deg)' }, { opacity: 1, translate: '0 0', transform: 'rotate(0deg)' }], e: 'cubic-bezier(.3, 1.6, .5, 1)', d: .45, pre: .3 }),
+    spin:  () => ({ f: [{ opacity: 0, scale: .1, transform: 'rotate(-360deg)' }, { opacity: 1, scale: 1, transform: 'rotate(0deg)' }], e: 'cubic-bezier(.2, 1.3, .4, 1)', d: .5, pre: .3 }),
+    slide: n => ({ f: [{ opacity: 0, translate: `${n % 2 ? 3 : -3}em 0`, filter: 'blur(4px)' }, { opacity: 1, translate: '0 0', filter: 'blur(0px)' }], e: 'cubic-bezier(.1, .9, .2, 1)', d: .35, pre: .2 }),
+    snap:  () => ({ f: [{ opacity: 0, transform: 'rotate(22deg)' }, { opacity: 1, transform: 'rotate(0deg)' }], e: 'steps(2, end)', d: .18, pre: .06 })
+  };
+  const tornClip = () => {
+    const a = () => pick(0, 9), p = v => `${v.toFixed(1)}%`;
+    return `polygon(${p(a())} ${p(a())}, ${p(pick(30, 48))} ${p(a() / 2)}, ${p(pick(55, 75))} ${p(a())}, ${p(100 - a())} ${p(a())}, ${p(100 - a() / 2)} ${p(pick(40, 60))}, ${p(100 - a())} ${p(100 - a())}, ${p(pick(52, 70))} ${p(100 - a() / 2)}, ${p(pick(25, 45))} ${p(100 - a())}, ${p(a())} ${p(100 - a())}, ${p(a() / 2)} ${p(pick(40, 60))})`;
+  };
+  function dressRansom(o, times, anchor) {
+    const palette = RANSOM_PAPER[o.paper] || RANSOM_PAPER.classic, fonts = RANSOM_FONTS[o.fonts];
+    const tilt = clamp(Number(o.tilt ?? 9), 0, 25), variety = clamp(Number(o.variety ?? 0.25), 0, 1), speed = clamp(Number(o.speed) || 1, 0.3, 2);
+    const cut = o.cut || 'square', enterFx = RANSOM_ENTER[o.enter], timing = o.timing || 'with singing';
+    const alive = ['shuffle', 'wobble', 'flutter'].includes(o.alive) ? o.alive : '';
+    current.style.setProperty('--ink', palette.ink);
+    current.style.setProperty('--rsf', RANSOM_SHADOW[o.shadow] || RANSOM_SHADOW.soft);
+    let last = -1;
+    current.querySelectorAll('.ch').forEach((el, n) => {
+      let k = Math.floor(Math.random() * palette.p.length);
+      if (palette.p.length > 1 && k === last) k = (k + 1) % palette.p.length;   // never two identical neighbours
+      last = k;
+      const e = el.style, r = pick(-tilt, tilt);
+      e.setProperty('--paper', palette.p[k]);
+      e.setProperty('--r', `${r.toFixed(1)}deg`);
+      e.setProperty('--rz', `${pick(1 - variety * 0.3, 1 + variety * 0.35).toFixed(2)}em`);
+      if (fonts) { const [fam, wt] = fonts[Math.floor(Math.random() * fonts.length)]; e.setProperty('--rf', `"${fam}", serif`); e.setProperty('--rw', wt); }
+      const shape = cut === 'mixed' ? ['square', 'torn', 'rounded'][Math.floor(Math.random() * 3)] : cut;
+      if (shape === 'torn') e.setProperty('--clip', tornClip());
+      if (shape === 'rounded') e.setProperty('--rr', `${pick(0.12, 0.4).toFixed(2)}em`);
+      if (alive) {
+        const base = { shuffle: 0.55, wobble: 1.7, flutter: 1.25 }[alive] / speed;
+        el.classList.add(alive);
+        e.setProperty('--jt', `${base.toFixed(2)}s`); e.setProperty('--jd', `${(-Math.random() * base).toFixed(2)}s`);
+        if (alive === 'shuffle') {
+          const jr = () => `${(r + pick(-5, 5)).toFixed(1)}deg`, jx = () => `${pick(-0.05, 0.05).toFixed(3)}em`;
+          e.setProperty('--r2', jr()); e.setProperty('--r3', jr());
+          e.setProperty('--x2', jx()); e.setProperty('--y2', jx()); e.setProperty('--x3', jx()); e.setProperty('--y3', jx());
+        }
+      }
+      if (enterFx) {
+        const x = enterFx(n), d = x.d / speed, pre = x.pre / speed;
+        const anim = el.animate(x.f, { duration: d * 1000, easing: x.e, fill: 'both' });
+        anim.pause();
+        const when = timing === 'cascade' ? anchor + 0.04 + n * 0.035 : timing === 'at once' ? anchor : (times[Math.min(n, times.length - 1)] ?? anchor);
+        plan.fx.push({ anim, t0: timing === 'with singing' ? when - pre : when, dur: d * 1000, ms: -1 });
+      }
+    });
+  }
 
   // Scatter words over the whole screen without overlapping (best of 60 random spots per word).
   function scatterWords(box) {
@@ -844,34 +1014,60 @@
     });
     stats.builds++;
     plan.fx.forEach(f => f.anim.cancel());
-    plan = { words: [], letters: [], fx: [], spans: [] };
+    plan = { words: [], letters: [], fx: [], spans: [], scr: [] };
     current = document.createElement('div');
     current.className = 'line';
     const look = style === 'karaoke' ? o.look || 'classic' : 'classic';
-    if (look !== 'classic') current.className = `line letters ${look} ${(o.effect || 'pop').split('+').map(x => 'fx-' + x).join(' ')}`;
+    if (look !== 'classic') {
+      current.className = `line letters ${look} ${(o.effect || 'pop').split('+').map(x => 'fx-' + x).join(' ')}`;
+      current.style.setProperty('--tracking', `${clamp(Number(o.tracking ?? 0.06), 0, 0.18)}em`);
+    }
 
     // Word timing: real if we have it, else estimated. Status text and ♪ just run from "now".
     let timed = [];
     if (real) {
-      if (line.words) timed = line._w ||= normWords(line.words);
+      if (line.words) {
+        const cacheKey = `${start}:${end}`;
+        if (line._wk !== cacheKey) { line._wk = cacheKey; line._w = normWords(line.words, start, end); }
+        timed = line._w || [];
+      }
       if (!timed.length) { const k = `${s.wordStretch ?? 1}`; if (line._ek !== k) { line._ek = k; line._e = estimate(text, start, end, model.rate); } timed = line._e; }
     } else timed = estimate(text, now, now + 1.2, model.rate);
     const anchor = real ? start : now;
 
-    if (['wave', 'typewriter', 'ransom', 'assemble', 'ring', 'hollow'].includes(style) || look !== 'classic') {
+    if (['wave', 'typewriter', 'ransom', 'assemble', 'ring', 'hollow', 'slot', 'decode', 'hop'].includes(style) || look !== 'classic') {
       // One span per letter, grouped by word so lines still wrap cleanly.
       const times = letterTimes(timed);
       let n = 0;
       const step = style === 'wave' ? 0.05 : 0;
       for (const part of text.split(/(\s+)/)) {
         const word = document.createElement('span');
-        word.style.whiteSpace = 'nowrap';
+        word.style.whiteSpace = 'nowrap'; word.className = 'wd';
         if (!part.trim()) { current.append(part); continue; }
         for (const letter of part) {
           const el = document.createElement('span');
           el.className = 'ch'; el.textContent = letter; el.style.setProperty('--h', n * 14);
           el.style.setProperty('--d', `${n * step}s`);
           const when = times[Math.min(n, times.length - 1)] ?? anchor;
+          if (style === 'hop') {
+            const h = clamp(Number(o.height ?? 0.5), 0.2, 1);
+            const anim = el.animate([{ translate: '0 0', scale: '1 1', opacity: 0.4 }, { translate: `0 ${-h}em`, scale: '.92 1.15', opacity: 1, offset: 0.4 }, { translate: '0 0', scale: '1.15 .85', opacity: 1, offset: 0.75 }, { translate: '0 0', scale: '1 1', opacity: 1 }], { duration: 450, easing: 'ease-out', fill: 'both' });
+            anim.pause(); plan.fx.push({ anim, t0: when - 0.15, dur: 450, ms: -1 });
+          }
+          if (style === 'decode') plan.scr.push({ el, ch: letter, t: when, lead: 0.55, phase: -1, q: -2, i: n, chars: [...(SCRAMBLE[o.charset] || SCRAMBLE.letters)] });
+          if (style === 'slot') {
+            // Odometer: the letter rolls through random characters and stops on the real one when it is sung.
+            const rows = clamp(Math.round(Number(o.rolls ?? 6)), 3, 14);
+            const pool = /[a-z]/.test(letter) ? 'abcdefghijklmnopqrstuvwxyz' : /[0-9]/.test(letter) ? '0123456789' : /[A-Z]/.test(letter) ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' : '#$%&*+=?@';
+            const sizer = document.createElement('span'); sizer.className = 'sz'; sizer.textContent = letter;
+            const reel = document.createElement('span'); reel.className = 'reel2';
+            for (let k = 0; k <= rows; k++) { const cell = document.createElement('span'); cell.textContent = k === rows ? letter : pool[Math.floor(Math.random() * pool.length)]; reel.append(cell); }
+            el.textContent = ''; el.append(sizer, reel);
+            const d = Math.min(0.7, 0.25 + rows * 0.04), land = Math.max(when, anchor + 0.25);
+            const anim = reel.animate([{ translate: '0 0', opacity: 0 }, { translate: '0 0', opacity: 1, offset: 0.08 }, { translate: `0 ${-(rows / (rows + 1)) * 100}%`, opacity: 1 }], { duration: d * 1000, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'both' });
+            anim.pause();
+            plan.fx.push({ anim, t0: land - d, dur: d * 1000, ms: -1 });
+          }
           if (look !== 'classic' || style === 'typewriter' || style === 'hollow') plan.letters.push({ el, t: when, on: null });
           if (style === 'assemble') {
             // Each letter flies in and lands when it is sung (never sooner than GATHER_MIN into the line).
@@ -915,13 +1111,60 @@
         plan.fx.push({ anim, t0: w.t - e.pre, dur: e.d * 1000, ms: -1 });
         current.append(el);
       });
-    } else if (WORDFX[style]) {
-      const fx = WORDFX[style];
+    } else if (style === 'redact') {
+      // Every word starts blacked out; the bar wipes away as the word is sung.
+      timed.forEach(w => {
+        const el = document.createElement('span'), bar = document.createElement('i');
+        el.className = 'w'; el.textContent = w.text; bar.className = 'bar'; el.append(bar);
+        const anim = bar.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: 280, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'both' });
+        anim.pause(); plan.fx.push({ anim, t0: w.t - 0.05, dur: 280, ms: -1 });
+        current.append(el); if (w.sp) current.append(' ');
+      });
+    } else if (style === 'underline') {
+      // The underline draws left to right over the length of each word; words brighten as they are reached.
+      current.style.setProperty('--ul', `${(Number(o.thick ?? 4) / 40).toFixed(3)}em`);
+      timed.forEach(w => {
+        const el = document.createElement('span');
+        el.className = 'w'; el.textContent = w.text;
+        const len = Math.max(0.25, Math.min(1.5, w.d || 0.3)) * 1000;
+        const draw = el.animate([{ '--p': 0 }, { '--p': 1 }], { duration: len, easing: 'linear', fill: 'both' });
+        draw.pause(); plan.fx.push({ anim: draw, t0: w.t, dur: len, ms: -1 });
+        const lift = el.animate([{ opacity: 0.5 }, { opacity: 1 }], { duration: 160, fill: 'both' });
+        lift.pause(); plan.fx.push({ anim: lift, t0: w.t - 0.05, dur: 160, ms: -1 });
+        current.append(el); if (w.sp) current.append(' ');
+      });
+    } else if (style === 'focus') {
+      // Corner brackets jump to the word being sung.
       timed.forEach((w, n) => {
         const el = document.createElement('span');
         el.className = 'w'; el.textContent = w.text;
+        plan.spans.push({ el, t0: w.t - 0.03, t1: timed[n + 1] ? timed[n + 1].t - 0.03 : w.t + Math.max(w.d || 0.4, 0.4), on: null });
+        current.append(el); if (w.sp) current.append(' ');
+      });
+    } else if (style === 'slice') {
+      // Each word is cut in two; the halves slide in from opposite sides and meet on the beat.
+      timed.forEach((w, n) => {
+        const el = document.createElement('span'), top = document.createElement('b'), low = document.createElement('b');
+        el.className = 'w sl'; top.textContent = low.textContent = w.text; low.className = 'lo'; low.setAttribute('aria-hidden', 'true');
+        el.append(top, low);
+        const dir = n % 2 ? 1 : -1;
+        for (const [part, sign] of [[top, -dir], [low, dir]]) {
+          const anim = part.animate([{ opacity: 0, translate: `${sign * 1.4}em 0` }, { opacity: 1, translate: '0 0' }], { duration: 500, easing: 'cubic-bezier(.1, .9, .2, 1)', fill: 'both' });
+          anim.pause();
+          plan.fx.push({ anim, t0: w.t - 0.22, dur: 500, ms: -1 });
+        }
+        current.append(el);
+        if (w.sp) current.append(' ');
+      });
+    } else if (WORDFX[style]) {
+      const fx = WORDFX[style];
+      if (style === 'stamp') current.classList.add(o.frame === 'double' ? 'fd' : o.frame === 'none' ? 'fn' : 'fb');
+      timed.forEach((w, n) => {
+        const el = document.createElement('span');
+        el.className = 'w'; el.textContent = w.text;
+        if (style === 'stamp') el.style.setProperty('--r', `${pick(-Number(o.tilt ?? 4), Number(o.tilt ?? 4)).toFixed(1)}deg`);
         if (style === 'kinetic') el.style.setProperty('--f', `${clamp(1.9 - w.text.length * 0.1, 0.8, 1.9) * pick(0.9, 1.1)}em`);
-        const anim = el.animate(fx.f(n), { duration: fx.d * 1000, easing: fx.e, fill: 'both' });
+        const anim = el.animate(fx.f(n, o), { duration: fx.d * 1000, easing: fx.e, fill: 'both' });
         anim.pause();
         plan.fx.push({ anim, t0: w.t - fx.pre, dur: fx.d * 1000, ms: -1 });
         if (fx.wrap) { const m = document.createElement('span'); m.className = 'm'; m.append(el); current.append(m); } else current.append(el);
@@ -944,7 +1187,7 @@
       const [dx, dy] = { up: [0, -24], down: [0, 24], left: [-40, 0], right: [40, 0], still: [0, 0] }[o.motion || 'up'];
       css.setProperty('--dx', `${dx}px`); css.setProperty('--dy', `${dy}px`);
     } else {
-      const position = o.position || (['pop', 'burst', 'assemble', 'kinetic', 'solo'].includes(style) ? 'middle' : 'bottom');
+      const position = o.position || (['pop', 'burst', 'assemble', 'kinetic', 'solo', 'stamp', 'slot', 'decode'].includes(style) ? 'middle' : 'bottom');
       if (position === 'bottom') css.bottom = '6vh';
       else css.top = position === 'top' ? '8vh' : '42vh';
       const align = o.align || 'center';
@@ -957,6 +1200,8 @@
     stage.append(current);
     current.classList.toggle('fl-occluded', !!occlusion.lyrics);
     decorate(style, start, end);
+    if (style === 'ransom') dressRansom(o, letterTimes(timed), anchor);
+    if (style === 'decode') for (const el of current.querySelectorAll('.ch')) el.style.width = `${el.getBoundingClientRect().width}px`;   // glyph swaps never reflow the line
     if (current.classList.contains('scatter')) {
       // Word collage: the line takes the whole screen and each word gets its own spot.
       Object.assign(css, { left: '0', top: '0', right: '0', bottom: '0', margin: '0', padding: '0', width: '100%', maxWidth: 'none', height: '100%' });

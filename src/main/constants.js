@@ -6,7 +6,10 @@ const VOLATILE = ['clock', 'track', 'debug', 'showWhilePaused', 'pausedOpacity']
 // Same option order as the extension's popup.
 const STYLES = ['float', 'subtitle', 'box', 'karaoke', 'neon', 'outline', 'glass', 'pop', 'gradient', 'wave', 'typewriter',
   'glitch', 'retro', 'marker', 'cinema', 'burst', 'ring', 'ticker', 'cursor', 'ransom', 'assemble', 'crawl', 'kinetic', 'solo',
-  'mask', 'drop', 'blurin', 'flip', 'split', 'shout', 'hollow', 'minimal', 'pill', 'emboss', 'duotone'];
+  'mask', 'drop', 'blurin', 'flip', 'split', 'shout', 'hollow', 'stamp', 'slot', 'decode', 'rubber', 'slice', 'flicker', 'longshadow', 'tracking', 'redact', 'swing', 'echo', 'underline', 'focus', 'hop'];
+
+// Styles removed from earlier builds; saved settings that still name one fall back to the default.
+const REMOVED_STYLES = ['minimal', 'pill', 'emboss', 'duotone'];
 
 // Overlay features that need the cursor position (the overlay is click-through, so it can't see the mouse itself).
 const CURSOR_STYLES = ['cursor'];
@@ -16,7 +19,7 @@ const CURSOR_COVERS = ['tilt', 'pet'];
 const DEFAULT_SETTINGS = {
   enabled: true, offset: 0, songOffsets: {}, style: 'float', font: 'Poppins', italic: false, fps60: false, syncHud: false,
   wordStretch: 1, coverStyle: 'fade', coverShape: 'soft', coverPos: 'br', coverSize: 32, coverOpacity: 0.6, coverSpeed: 1,
-  coverScale: 1, coverX: 0, coverY: 0, visualizerScale: 0.45, visualizerX: 0, visualizerY: 0, visualizerBoldness: 4, visualizerContourBoldness: 4, visualizerWaveHeight: 1.5,
+  coverScale: 1, coverX: 0, coverY: 0, visualizerScale: 0.45, visualizerX: 0, visualizerY: 0, visualizerRotation: 0, visualizerBoldness: 4, visualizerContourBoldness: 4, visualizerWaveHeight: 1.5,
   lyricSmartLayout: true, lyricMaxWidth: 65, lyricMaxHeight: 40, lyricWrap: true, wordOffset: 0, protectedAreas: [],
   size: 1, color: '#ffffff', customColor: false, coverColor: '#ffffff', customCoverColor: false, visualizer: false, visualizerStyle: 'bars', styleOpts: {}
 };
@@ -44,4 +47,4 @@ const DEFAULT_DESKTOP = {
   importedExtension: false
 };
 
-module.exports = { VOLATILE, STYLES, CURSOR_STYLES, CURSOR_COVERS, DEFAULT_SETTINGS, DEFAULT_DESKTOP };
+module.exports = { VOLATILE, STYLES, REMOVED_STYLES, CURSOR_STYLES, CURSOR_COVERS, DEFAULT_SETTINGS, DEFAULT_DESKTOP };
